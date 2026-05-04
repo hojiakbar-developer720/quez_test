@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QuizArena{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav>
+  <span class="nav-logo">⚡ QUIZ ARENA</span>
+  <div class="nav-links">
+    <a href="{% url 'home' %}">Home</a>
+    {% if user.is_superuser %}
+      <a href="{% url 'add_category' %}" class="nav-admin">📁 Add Category</a>
+      <a href="{% url 'add_question' %}" class="nav-admin">⚙️ Add Question</a>
+    {% endif %}
+    <a href="{% url 'leaderboard' %}">Leaderboard</a>
+    <a href="{% url 'logout' %}" class="btn-outline">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% if messages %}
+<div class="alert-container">
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+</body>
+</html>

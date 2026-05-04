@@ -1,0 +1,333 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Add Category — QuizArena (Admin){% endblock %}
+{% block content %}
+<div class="admin-panel-container">
+  <div class="admin-header">
+    <h1>📁 ADD CATEGORY</h1>
+    <p class="text-muted">Admin Panel - Create new quiz categories</p>
+  </div>
+
+  <div class="add-category-form-container">
+    <form method="POST" class="admin-form">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="name">📋 CATEGORY NAME *</label>
+        <input type="text" name="name" id="name" required class="form-control" placeholder="e.g., Movies, Music, Animals..." maxlength="100">
+      </div>
+
+      <div class="form-group">
+        <label for="icon">😊 ICON (EMOJI) *</label>
+        <div class="emoji-picker">
+          {% for emoji in emoji_list %}
+            <button type="button" class="emoji-btn" onclick="document.getElementById('icon').value='{{ emoji }}'; this.parentElement.parentElement.querySelector('input').focus();">{{ emoji }}</button>
+          {% endfor %}
+        </div>
+        <input type="text" name="icon" id="icon" required class="form-control" placeholder="Selected emoji will appear here" readonly style="margin-top: 10px;">
+      </div>
+
+      <div class="form-group">
+        <label for="color">🎨 COLOR (HEX) *</label>
+        <div class="color-input-wrapper">
+          <input type="color" name="color" id="color" value="#6366f1" class="color-picker" required>
+          <input type="text" id="color-text" class="form-control" value="#6366f1" readonly style="margin-left: 10px;">
+        </div>
+        <small class="text-muted" style="display: block; margin-top: 8px;">
+          Popular colors: #e05a2b (Orange), #8b5cf6 (Purple), #22c55e (Green), #3b82f6 (Blue)
+        </small>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">📁 ADD CATEGORY</button>
+        <a href="{% url 'home' %}" class="btn btn-ghost btn-lg">← Back to Home</a>
+      </div>
+    </form>
+
+    <div class="existing-categories">
+      <h3 class="section-title" style="margin-top: 40px;">EXISTING CATEGORIES</h3>
+      <div class="categories-preview">
+        {% for cat in categories %}
+          <div class="category-preview">
+            <span class="cat-emoji">{{ cat.icon }}</span>
+            <div class="cat-info">
+              <div class="cat-name">{{ cat.name }}</div>
+              <div class="cat-color" style="background: {{ cat.color }};"></div>
+            </div>
+            <a href="{% url 'edit_category' cat.id %}" class="edit-link">✏️ Edit</a>
+          </div>
+        {% empty %}
+          <p class="text-muted">No categories yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('color').addEventListener('input', function() {
+  document.getElementById('color-text').value = this.value;
+});
+
+document.getElementById('color-text').addEventListener('input', function() {
+  document.getElementById('color').value = this.value;
+});
+</script>
+
+<style>
+.admin-panel-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.admin-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.admin-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.admin-header .text-muted {
+  font-size: 1rem;
+  color: #999;
+}
+
+.add-category-form-container {
+  background: #1a1a2e;
+  border: 2px solid #16213e;
+  border-radius: 12px;
+  padding: 30px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 15px;
+  background: #0f3460;
+  border: 2px solid #16213e;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+  background: #1a2a4a;
+}
+
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.emoji-btn {
+  font-size: 2rem;
+  background: #0f3460;
+  border: 2px solid #16213e;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.emoji-btn:hover {
+  background: #1a3a5a;
+  border-color: #6366f1;
+  transform: scale(1.1);
+}
+
+.color-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-picker {
+  width: 80px;
+  height: 45px;
+  border: 2px solid #16213e;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.color-picker:hover {
+  border-color: #6366f1;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  color: #6366f1;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.categories-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.category-preview {
+  background: #0f3460;
+  border: 2px solid #16213e;
+  border-radius: 8px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+
+.category-preview:hover {
+  border-color: #6366f1;
+}
+
+.cat-emoji {
+  font-size: 2rem;
+}
+
+.cat-info {
+  flex: 1;
+}
+
+.cat-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.cat-color {
+  width: 100%;
+  height: 20px;
+  border-radius: 4px;
+  margin-top: 5px;
+}
+
+.edit-link {
+  background: linear-gradient(135deg, #6366f1 0%, #00d4ff 100%);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.edit-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 12px 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #00d4ff 100%);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #6366f1;
+  border: 2px solid #6366f1;
+}
+
+.btn-ghost:hover {
+  background: #6366f1;
+  color: #fff;
+}
+
+.btn-lg {
+  padding: 15px 40px;
+  font-size: 1rem;
+}
+
+.text-muted {
+  color: #999;
+}
+
+@media (max-width: 600px) {
+  .admin-header h1 {
+    font-size: 2rem;
+  }
+
+  .add-category-form-container {
+    padding: 20px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .color-input-wrapper {
+    flex-direction: column;
+  }
+
+  .color-picker {
+    width: 100%;
+  }
+}
+</style>
+{% endblock %}

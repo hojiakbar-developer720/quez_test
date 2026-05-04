@@ -1,0 +1,43 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Home — QuizArena{% endblock %}
+{% block content %}
+<div class="home-hero">
+  <h1>QUIZ<br><span>ARENA</span></h1>
+  <p>Choose a category, answer questions, earn points. Can you reach 1500?</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-chip">👤 <strong>{{ user.username }}</strong></div>
+  <div class="stat-chip">🏆 <strong>{{ entry.total_score }}</strong> total pts</div>
+  <div class="stat-chip">🎮 <strong>{{ entry.games_played }}</strong> games</div>
+  <div class="stat-chip">✅ <strong>{{ entry.games_won }}</strong> wins</div>
+</div>
+
+<div class="home-picker-header">
+  <h2 class="section-title">PICK A CATEGORY</h2>
+</div>
+
+<div class="categories-grid">
+  {% for cat in categories %}
+  <a href="{% url 'game' cat.id %}" class="category-card" data-cat="{{ cat.name|lower }}">
+    <span class="cat-icon">{{ cat.icon }}</span>
+    <div class="cat-name">{{ cat.name }}</div>
+    <div class="cat-desc">Answer 5 questions. Go from 100 to 500 pts.</div>
+    <div class="cat-levels">
+      <div class="level-dot"></div>
+      <div class="level-dot"></div>
+      <div class="level-dot"></div>
+      <div class="level-dot"></div>
+      <div class="level-dot"></div>
+    </div>
+    <div class="cat-level-text">
+      100 → 200 → 300 → 400 → 500
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="home-footer">
+  <a href="{% url 'leaderboard' %}" class="btn btn-ghost">🏆 View Leaderboard</a>
+</div>
+{% endblock %}

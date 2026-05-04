@@ -1,0 +1,111 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Question — QuizArena{% endblock %}
+{% block content %}
+<div class="game-container">
+
+  <div class="progress-track">
+    {% for lvl in levels %}
+      {% if lvl < level %}
+        <div class="progress-step done">✓ {{ lvl }}</div>
+      {% elif lvl == level %}
+        <div class="progress-step active">{{ lvl }} pts</div>
+      {% else %}
+        <div class="progress-step">{{ lvl }}</div>
+      {% endif %}
+      {% if not forloop.last %}
+        <span class="progress-arrow">▶</span>
+      {% endif %}
+    {% endfor %}
+
+    {% if not failed %}
+    <div class="timer-ring">
+      <svg width="60" height="60" viewBox="0 0 60 60">
+        <circle class="bg" cx="30" cy="30" r="26"/>
+        <circle class="progress" id="timerCircle" cx="30" cy="30" r="26"
+          stroke-dasharray="163.4" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-text" id="timerText">30</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="question-box">
+    <div class="question-meta">
+      <span class="q-badge">{{ level }} PTS</span>
+      <span class="q-cat">{{ session.category.icon }} {{ session.category.name }}</span>
+      <span class="score-display">
+        Score: <strong class="text-accent">{{ session.current_points }}</strong>
+      </span>
+    </div>
+    <div class="question-text">{{ question.text }}</div>
+  </div>
+
+  <form method="post" id="answerForm">
+    {% csrf_token %}
+    <div class="answers-grid">
+      {% for letter, text in answers %}
+      <button type="submit" name="answer" value="{{ letter }}"
+        class="answer-btn
+          {% if failed and letter == correct %}correct{% endif %}
+          {% if failed and chosen == letter and letter != correct %}wrong{% endif %}"
+        {% if failed %}disabled{% endif %}>
+        <span class="letter">{{ letter }}</span>
+        <span>{{ text }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if failed %}
+  <div class="result-banner fail margin-top-lg">
+    <h3>❌ Wrong Answer!</h3>
+    <p class="text-muted">
+      The correct answer was: <strong class="text-white">{{ correct_text }}</strong>
+    </p>
+    <p class="margin-top-small">
+      You earned <strong class="text-accent">{{ session.current_points }}</strong> points this game.
+    </p>
+    <div class="result-actions-flex">
+      <a href="{% url 'result' session.id %}" class="btn btn-ghost">See Results</a>
+      <a href="{% url 'home' %}" class="btn btn-primary">Play Again</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<div id="gameData" data-failed="{{ failed|lower }}"></div>
+
+<script>
+const failed = document.getElementById('gameData').dataset.failed === 'true';
+if (!failed) {
+  let timeLeft = 30;
+  const total = 30;
+  const circumference = 163.4;
+  const circle = document.getElementById('timerCircle');
+  const timerText = document.getElementById('timerText');
+
+  const timer = setInterval(() => {
+    timeLeft--;
+    timerText.textContent = timeLeft;
+    const offset = circumference * (1 - timeLeft / total);
+    circle.style.strokeDashoffset = offset;
+    if (timeLeft <= 10) circle.style.stroke = 'var(--red)';
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      const form = document.getElementById('answerForm');
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'answer';
+      input.value = 'X';
+      form.appendChild(input);
+      form.submit();
+    }
+  }, 1000);
+
+  document.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => clearInterval(timer));
+  });
+}
+</script>
+{% endblock %}

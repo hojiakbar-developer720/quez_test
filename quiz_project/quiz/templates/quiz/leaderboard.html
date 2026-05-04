@@ -1,0 +1,56 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Leaderboard — QuizArena{% endblock %}
+{% block content %}
+<div class="leaderboard-container">
+  <div class="lb-header">
+    <h1>🏆 LEADERBOARD</h1>
+    <p class="text-muted">Top players ranked by total score</p>
+  </div>
+
+  <div class="my-rank-card">
+    <div>
+      <div class="lb-label">Your Rank</div>
+      <div class="lb-rank-number-accent">#{{ user_rank }}</div>
+    </div>
+    <div class="text-right">
+      <div class="lb-label">Your Score</div>
+      <div class="lb-rank-number">{{ user_entry.total_score }} pts</div>
+    </div>
+  </div>
+
+  <div class="lb-table">
+    {% for entry in entries %}
+    <div class="lb-row {% if entry.user == user %}me{% endif %}">
+      <div class="lb-rank
+        {% if forloop.counter == 1 %}gold
+        {% elif forloop.counter == 2 %}silver
+        {% elif forloop.counter == 3 %}bronze{% endif %}">
+        {% if forloop.counter == 1 %}🥇
+        {% elif forloop.counter == 2 %}🥈
+        {% elif forloop.counter == 3 %}🥉
+        {% else %}#{{ forloop.counter }}{% endif %}
+      </div>
+      <div>
+        <div class="lb-name">
+          {{ entry.user.username }}
+          {% if entry.user == user %}
+            <span class="accent-badge">(you)</span>
+          {% endif %}
+        </div>
+        <div class="lb-games">{{ entry.games_played }} games · {{ entry.games_won }} wins</div>
+      </div>
+      <div class="lb-games display-block">{{ entry.games_won }}W / {{ entry.games_played }}G</div>
+      <div class="lb-score">{{ entry.total_score }}</div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      No players yet. Be the first!
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="center-margin-top">
+    <a href="{% url 'home' %}" class="btn btn-primary">🎮 Play Now</a>
+  </div>
+</div>
+{% endblock %}

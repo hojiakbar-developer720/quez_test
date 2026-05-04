@@ -1,0 +1,242 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Add Question — QuizArena (Admin){% endblock %}
+{% block content %}
+<div class="admin-panel-container">
+  <div class="admin-header">
+    <h1>➕ ADD NEW QUESTION</h1>
+    <p class="text-muted">Admin Panel - Add questions to the quiz</p>
+  </div>
+
+  <div class="add-question-form-container">
+    <form method="POST" class="admin-form">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="category">📁 CATEGORY *</label>
+        <select name="category" id="category" required class="form-control">
+          <option value="">-- Select Category --</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="text">❓ QUESTION TEXT *</label>
+        <textarea name="text" id="text" required class="form-control" rows="3" placeholder="Enter your question here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="points">💰 POINTS (Difficulty) *</label>
+        <select name="points" id="points" required class="form-control">
+          <option value="">-- Select Points --</option>
+          {% for pts in points_choices %}
+            <option value="{{ pts }}">{{ pts }} Points</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="answers-section">
+        <h3 class="section-title">ANSWER OPTIONS</h3>
+        
+        <div class="form-group">
+          <label for="answer_a">Option A *</label>
+          <input type="text" name="answer_a" id="answer_a" required class="form-control" placeholder="Enter option A...">
+        </div>
+
+        <div class="form-group">
+          <label for="answer_b">Option B *</label>
+          <input type="text" name="answer_b" id="answer_b" required class="form-control" placeholder="Enter option B...">
+        </div>
+
+        <div class="form-group">
+          <label for="answer_c">Option C *</label>
+          <input type="text" name="answer_c" id="answer_c" required class="form-control" placeholder="Enter option C...">
+        </div>
+
+        <div class="form-group">
+          <label for="answer_d">Option D *</label>
+          <input type="text" name="answer_d" id="answer_d" required class="form-control" placeholder="Enter option D...">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="correct_answer">✅ CORRECT ANSWER *</label>
+        <select name="correct_answer" id="correct_answer" required class="form-control">
+          <option value="">-- Select Correct Answer --</option>
+          {% for letter in answers_letters %}
+            <option value="{{ letter }}">{{ letter }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">➕ ADD QUESTION</button>
+        <a href="{% url 'home' %}" class="btn btn-ghost btn-lg">← Back to Home</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.admin-panel-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.admin-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.admin-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.admin-header .text-muted {
+  font-size: 1rem;
+  color: #999;
+}
+
+.add-question-form-container {
+  background: #1a1a2e;
+  border: 2px solid #16213e;
+  border-radius: 12px;
+  padding: 30px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 15px;
+  background: #0f3460;
+  border: 2px solid #16213e;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+  background: #1a2a4a;
+}
+
+.form-control option {
+  background: #0f3460;
+  color: #fff;
+  padding: 10px;
+}
+
+textarea.form-control {
+  resize: vertical;
+  font-size: 0.95rem;
+}
+
+.answers-section {
+  background: #16213e;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  color: #6366f1;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 12px 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #00d4ff 100%);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #6366f1;
+  border: 2px solid #6366f1;
+}
+
+.btn-ghost:hover {
+  background: #6366f1;
+  color: #fff;
+}
+
+.btn-lg {
+  padding: 15px 40px;
+  font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+  .admin-header h1 {
+    font-size: 2rem;
+  }
+
+  .add-question-form-container {
+    padding: 20px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+</style>
+{% endblock %}

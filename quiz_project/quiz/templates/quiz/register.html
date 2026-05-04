@@ -1,0 +1,40 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Register — QuizArena{% endblock %}
+{% block content %}
+<div class="auth-container">
+  <div class="auth-box">
+    <div class="auth-header">
+      <h1>⚡ QUIZ ARENA</h1>
+      <p>Create your account and start competing.</p>
+    </div>
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-error">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    <div class="card">
+      <h2 class="auth-form-title">CREATE ACCOUNT</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-input" placeholder="Choose username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-input" placeholder="Choose password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="password2" class="form-input" placeholder="Repeat password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Create Account →</button>
+      </form>
+      <p class="auth-footer">
+        Already have an account? 
+        <a href="{% url 'login' %}" class="accent-link">Sign In</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

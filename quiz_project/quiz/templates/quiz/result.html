@@ -1,0 +1,46 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Result — QuizArena{% endblock %}
+{% block content %}
+<div class="result-container">
+  {% if session.is_completed %}
+    <div class="result-icon">🏆</div>
+    <div class="result-score win">{{ session.current_points }}</div>
+    <div class="result-label">POINTS EARNED — PERFECT GAME!</div>
+    <p class="text-muted">
+      You answered all 5 questions correctly in 
+      <strong class="text-white">{{ session.category.name }}</strong>!
+    </p>
+  {% else %}
+    <div class="result-icon">💀</div>
+    <div class="result-score lose">{{ session.current_points }}</div>
+    <div class="result-label">GAME OVER — BETTER LUCK NEXT TIME</div>
+    <p class="text-muted">
+      You made it to level 
+      <strong class="text-white">{{ session.current_level }}</strong> in 
+      <strong class="text-white">{{ session.category.name }}</strong>.
+    </p>
+  {% endif %}
+
+  <div class="stats-card">
+    <div class="stats-grid">
+      <div>
+        <div class="stat-value-accent">
+          {{ entry.total_score }}
+        </div>
+        <div class="stat-label">TOTAL SCORE</div>
+      </div>
+      <div>
+        <div class="stat-value">
+          {{ entry.games_played }}
+        </div>
+        <div class="stat-label">GAMES PLAYED</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-actions">
+    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">🎮 Play Again</a>
+    <a href="{% url 'leaderboard' %}" class="btn btn-ghost btn-lg">🏆 Leaderboard</a>
+  </div>
+</div>
+{% endblock %}

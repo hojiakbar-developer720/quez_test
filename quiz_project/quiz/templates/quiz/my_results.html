@@ -1,0 +1,259 @@
+{% extends 'quiz/base.html' %}
+{% block title %}My Results — QuizArena{% endblock %}
+{% block content %}
+<div class="my-results-container">
+  <div class="results-header">
+    <h1>📊 MY RESULTS</h1>
+    <p class="text-muted">Your personal game history and statistics</p>
+  </div>
+
+  <div class="stats-card">
+    <div class="stats-grid">
+      <div>
+        <div class="stat-value-accent">{{ entry.total_score }}</div>
+        <div class="stat-label">TOTAL SCORE</div>
+      </div>
+      <div>
+        <div class="stat-value">{{ entry.games_played }}</div>
+        <div class="stat-label">GAMES PLAYED</div>
+      </div>
+      <div>
+        <div class="stat-value">{{ entry.games_won }}</div>
+        <div class="stat-label">GAMES WON</div>
+      </div>
+      <div>
+        <div class="stat-value">
+          {% if entry.games_played > 0 %}
+            {{ win_rate|floatformat:1 }}%
+          {% else %}
+            0%
+          {% endif %}
+        </div>
+        <div class="stat-label">WIN RATE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-list">
+    <h2 class="section-title">GAME HISTORY</h2>
+    {% if sessions %}
+      {% for session in sessions %}
+      <div class="result-item {% if session.is_completed %}completed{% else %}failed{% endif %}">
+        <div class="result-item-left">
+          <span class="result-icon">
+            {% if session.is_completed %}🏆{% else %}❌{% endif %}
+          </span>
+          <div>
+            <div class="result-category">{{ session.category.name }}</div>
+            <div class="result-date">{{ session.started_at|date:"M d, Y H:i" }}</div>
+          </div>
+        </div>
+        <div class="result-item-right">
+          <div class="result-points">{{ session.current_points }} pts</div>
+          <div class="result-level">Level {{ session.current_level }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <p>No games played yet. Start playing now!</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">🎮 Play Now</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="results-actions">
+    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">🎮 Play Again</a>
+    <a href="{% url 'leaderboard' %}" class="btn btn-ghost btn-lg">🏆 View Leaderboard</a>
+  </div>
+</div>
+
+<style>
+.my-results-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.results-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.results-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.results-header .text-muted {
+  font-size: 1rem;
+  color: #999;
+}
+
+.stats-card {
+  background: #1a1a2e;
+  border: 2px solid #16213e;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+.stat-value-accent {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #6366f1;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.results-list {
+  margin-bottom: 40px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.result-item {
+  background: #1a1a2e;
+  border-left: 4px solid #6366f1;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.result-item:hover {
+  transform: translateX(5px);
+  border-left-color: #00d4ff;
+}
+
+.result-item.failed {
+  border-left-color: #ff4757;
+}
+
+.result-item-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+}
+
+.result-icon {
+  font-size: 1.5rem;
+}
+
+.result-category {
+  font-size: 1.1rem;
+  color: #fff;
+  font-weight: 600;
+}
+
+.result-date {
+  font-size: 0.85rem;
+  color: #999;
+  margin-top: 5px;
+}
+
+.result-item-right {
+  text-align: right;
+}
+
+.result-points {
+  font-size: 1.5rem;
+  color: #6366f1;
+  font-weight: bold;
+}
+
+.result-level {
+  font-size: 0.85rem;
+  color: #999;
+  margin-top: 3px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: #1a1a2e;
+  border-radius: 12px;
+  color: #999;
+}
+
+.empty-state p {
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+}
+
+.results-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 12px 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #00d4ff 100%);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #6366f1;
+  border: 2px solid #6366f1;
+}
+
+.btn-ghost:hover {
+  background: #6366f1;
+  color: #fff;
+}
+
+.btn-lg {
+  padding: 15px 40px;
+  font-size: 1.1rem;
+}
+</style>
+{% endblock %}
